@@ -2100,10 +2100,10 @@ index 9095d8f..c3646ab 100644
 +}
 \ No newline at end of file
 diff --git a/public/site.webmanifest b/public/site.webmanifest
-index b704a98..03152e6 100644
+index b704a98..61325a4 100644
 --- a/public/site.webmanifest
 +++ b/public/site.webmanifest
-@@ -1,40 +1,21 @@
+@@ -1,40 +1,61 @@
  {
 -    "name": "BentoPDF",
 -    "short_name": "BentoPDF",
@@ -2114,7 +2114,54 @@ index b704a98..03152e6 100644
 -    "theme_color": "#4f46e5",
 -    "orientation": "portrait-primary",
 -    "icons": [
--        {
++  "id": "/",
++  "name": "PDF-IA · Todo lo de PDF",
++  "short_name": "PDF-IA",
++  "description": "Escanee, convierta, una, firme, edite y proteja documentos PDF. Todo se procesa en su celular: sus archivos no se suben a internet.",
++  "lang": "es",
++  "dir": "ltr",
++  "start_url": "/index.html",
++  "scope": "/",
++  "display": "standalone",
++  "orientation": "any",
++  "background_color": "#F4F8FB",
++  "theme_color": "#0B4F8A",
++  "categories": [
++    "productivity",
++    "business",
++    "utilities"
++  ],
++  "icons": [
++    {
++      "src": "/images/favicon-192x192.png",
++      "sizes": "192x192",
++      "type": "image/png",
++      "purpose": "any"
++    },
++    {
++      "src": "/images/favicon-512x512.png",
++      "sizes": "512x512",
++      "type": "image/png",
++      "purpose": "any"
++    },
++    {
++      "src": "/images/favicon-512x512.png",
++      "sizes": "512x512",
++      "type": "image/png",
++      "purpose": "maskable"
++    }
++  ],
++  "screenshots": [],
++  "file_handlers": [
++    {
++      "action": "/edit-pdf.html",
++      "accept": {
++        "application/pdf": [
++          ".pdf"
++        ]
++      },
++      "icons": [
+         {
 -            "src": "/images/favicon-192x192.png",
 -            "sizes": "192x192",
 -            "type": "image/png",
@@ -2131,7 +2178,10 @@ index b704a98..03152e6 100644
 -            "sizes": "180x180",
 -            "type": "image/png",
 -            "purpose": "any"
--        }
++          "src": "/images/favicon-192x192.png",
++          "sizes": "192x192",
++          "type": "image/png"
+         }
 -    ],
 -    "categories": [
 -        "productivity",
@@ -2143,28 +2193,15 @@ index b704a98..03152e6 100644
 -        "tools"
 -    ],
 -    "screenshots": []
--}
-\ No newline at end of file
-+  "id": "/",
-+  "name": "PDF-IA · Todo lo de PDF",
-+  "short_name": "PDF-IA",
-+  "description": "Escanee, convierta, una, firme, edite y proteja documentos PDF. Todo se procesa en su celular: sus archivos no se suben a internet.",
-+  "lang": "es",
-+  "dir": "ltr",
-+  "start_url": "/index.html",
-+  "scope": "/",
-+  "display": "standalone",
-+  "orientation": "any",
-+  "background_color": "#F4F8FB",
-+  "theme_color": "#0B4F8A",
-+  "categories": ["productivity", "business", "utilities"],
-+  "icons": [
-+    { "src": "/images/favicon-192x192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-+    { "src": "/images/favicon-512x512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-+    { "src": "/images/favicon-512x512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
++      ],
++      "launch_type": "multiple-clients"
++    }
 +  ],
-+  "screenshots": []
-+}
++  "launch_handler": {
++    "client_mode": "auto"
++  }
+ }
+\ No newline at end of file
 diff --git a/public/sw.js b/public/sw.js
 index 7ca3ec9..6130182 100644
 --- a/public/sw.js

@@ -1,1 +1,0 @@
-import{a as e}from"./main-CMCFX5Zf.js";function t(){e.init(),console.log(`Global shortcuts initialized`)}export{t};
