@@ -1,0 +1,1 @@
+import{a as e}from"./main-B7D6PkIt.js";function t(){e.init(),console.log(`Global shortcuts initialized`)}export{t};

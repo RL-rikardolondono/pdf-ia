@@ -3083,6 +3083,26 @@ index 20a747f..98e1a48 100644
    );
    const stampUserName = usernameInput?.value?.trim() || '';
    // ae_username is the hash parameter used by pdfjs-annotation-extension to set the username
+diff --git a/src/js/logic/edit-pdf-page.ts b/src/js/logic/edit-pdf-page.ts
+index 2bec202..4d947a7 100644
+--- a/src/js/logic/edit-pdf-page.ts
++++ b/src/js/logic/edit-pdf-page.ts
+@@ -343,6 +343,7 @@ async function handleFiles(files: FileList) {
+           maxDocuments: 10,
+         },
+         tabBar: 'always',
++        i18n: { defaultLocale: 'es' },
+       });
+ 
+       const registry = await viewerInstance.registry;
+@@ -548,6 +549,7 @@ async function handleFiles(files: FileList) {
+       const commands = registry.getPlugin('commands')?.provides() as unknown as
+         | ViewerCommandsPlugin
+         | undefined;
++      (window as any).__piaCmd = commands;
+       commands?.unregisterCommand('document:export');
+       commands?.registerCommand({
+         id: 'document:export',
 diff --git a/src/js/logic/form-filler-page.ts b/src/js/logic/form-filler-page.ts
 index 7a62f26..d1f9250 100644
 --- a/src/js/logic/form-filler-page.ts
