@@ -1,0 +1,1 @@
+import{a as e}from"./main-DnE8M53r.js";function t(){e.init(),console.log(`Global shortcuts initialized`)}export{t};
