@@ -24,7 +24,7 @@ Escriba a la izquierda y vea el resultado a la derecha. Cuando termine, pulse **
 | Consulta | 1 | $50.000 |
 | Control | 2 | $60.000 |
 
-> Hecho con PDF-IA · SkyNet Genesis · contacto@skynetgenesis.com · WhatsApp 304 437 5758
+> Hecho con PDF-IA · SkyNet Genesis · soporte@skynetgenesis.com · WhatsApp 304 437 5758
 `,Ke=class{container;md;editor=null;preview=null;onBack;syncScroll=!1;isSyncing=!1;mermaid=null;mdOptions={html:!0,breaks:!1,linkify:!0,typographer:!0};constructor(e,t){this.container=e,this.onBack=t.onBack,this.md=this.createMarkdownIt(),this.configureLinkRenderer(),this.render(),t.initialContent?this.setContent(t.initialContent):this.setContent(Ge)}loadMermaid(){return this.mermaid??=s(async()=>{let{default:e}=await import(`./mermaid.core-BC36rEF0.js`);return{default:e}},__vite__mapDeps([2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26]),import.meta.url).then(({default:e})=>(e.initialize({startOnLoad:!1,theme:`default`,look:`classic`,securityLevel:`strict`,htmlLabels:!1,fontFamily:`-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif`}),e),e=>{throw this.mermaid=null,e}),this.mermaid}configureLinkRenderer(){let e=this.md.renderer.rules.link_open||((e,t,n,r,i)=>i.renderToken(e,t,n));this.md.renderer.rules.link_open=(t,n,r,i,a)=>{let o=t[n];return o.attrSet(`target`,`_blank`),o.attrSet(`rel`,`noopener noreferrer`),e(t,n,r,i,a)}}render(){this.container.innerHTML=`
       <!-- Settings Modal (hidden by default) -->
       <div class="md-editor-modal-overlay" id="mdSettingsModal" style="display: none;">

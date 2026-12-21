@@ -16,7 +16,7 @@ const CFG = {
   app: 'pdf-ia',
   volver: 'https://pdf-ia.skynetgenesis.com/escanear/',
   wa: 'https://wa.me/573044375758',
-  pieDoc: 'Escaneado con PDF-IA de SkyNet Genesis · skynetgenesis.com · contacto@skynetgenesis.com · WhatsApp 304 437 5758',
+  pieDoc: 'Escaneado con PDF-IA de SkyNet Genesis · skynetgenesis.com · soporte@skynetgenesis.com · WhatsApp 304 437 5758',
   maxOrig: 2400,      // lado mayor de la foto guardada
   maxProc: 2000,      // lado mayor de la página procesada
   maxDetect: 900,     // lado mayor para detectar la hoja (rápido)
