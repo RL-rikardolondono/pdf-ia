@@ -5,7 +5,7 @@
  * Version: 1.1.0
  */
 
-const CACHE_VERSION = 'bentopdf-v16';
+const CACHE_VERSION = 'bentopdf-v17';
 const CACHE_NAME = `${CACHE_VERSION}-static`;
 
 const trustedCdnOrigins = new Set(['https://cdn.jsdelivr.net']);
@@ -17,7 +17,7 @@ const getBasePath = () => {
 };
 
 const PRECACHE_ASSETS = [
-  'assets/pdf.worker-Cm5pRtDN.js',
+  'assets/pdf.worker-B3v1O5OK.js',
 ];
 
 const buildCriticalAssets = () => {

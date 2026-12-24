@@ -1,0 +1,1 @@
+export{y as default}from"./embedpdf-BU1QkaWR-Bw7Ad18n.js";

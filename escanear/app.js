@@ -352,9 +352,10 @@ function docId() { let d = ls.get('docId'); if (!d) { d = uid(); ls.set('docId',
 // Licencia y documentos gratis COMPARTIDOS con todas las herramientas de PDF-IA
 const lsPdf = {
   get(k, d) { try { const v = localStorage.getItem('pdfia.' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
-  set(k, v) { try { localStorage.setItem('pdfia.' + k, JSON.stringify(v)); } catch (e) {} }
+  set(k, v) { try { localStorage.setItem('pdfia.' + k, JSON.stringify(v)); } catch (e) {} },
+  del(k) { try { localStorage.removeItem('pdfia.' + k); } catch (e) {} }
 };
-function licencia() { return lsPdf.get('licencia', null); }
+function licencia() { const l = lsPdf.get('licencia', null); if (l && l.vence && Date.now() > l.vence) return null; return l; }
 function usados() { return lsPdf.get('usados', []); }
 function quedan() { return Math.max(0, CFG.gratis - usados().length); }
 function puedeCrear() { return !!licencia() || quedan() > 0 || usados().includes(docId()); }
@@ -766,8 +767,8 @@ function cerrarPlan() { $('#modalPlan').classList.remove('ver'); }
 window.abrirPlan = abrirPlan; window.cerrarPlan = cerrarPlan;
 $('#modalPlan').addEventListener('click', ev => { if (ev.target.id === 'modalPlan') cerrarPlan(); });
 function esc(s) { return String(s).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch])); }
-function activar(ref) {
-  lsPdf.set('licencia', { ref, fecha: Date.now() }); pintarEstado(); cerrarPlan();
+function activar(ref, vence) {
+  lsPdf.set('licencia', vence ? { ref, fecha: Date.now(), vence } : { ref, fecha: Date.now() }); pintarEstado(); cerrarPlan();
   toast('¡Versión completa activada! Ya puede usar todas las herramientas de PDF-IA sin límite.', 7000);
 }
 async function pagar() {
@@ -789,7 +790,7 @@ async function pagar() {
     const llave = j.apiKey || j.api_key;
     const firma = j.signature || j.integritySignature || j.integrity_signature;
     if (!orden || !llave || !firma) throw new Error('respuesta del firmador incompleta');
-    ls.set('pedido', { orden, fecha: Date.now() });
+    lsPdf.set('pedido', { orden, fecha: Date.now() }); toast('Su código de compra es ' + orden + '. Si algo falla, con él recupera su compra.', 8000);
     if (!window.BoldCheckout) {
       await new Promise((ok, mal) => { const s = document.createElement('script'); s.src = 'https://checkout.bold.co/library/boldPaymentButton.js'; s.onload = ok; s.onerror = mal; document.head.appendChild(s); });
       for (let i = 0; i < 20 && !window.BoldCheckout; i++) await espera(150);
@@ -798,7 +799,7 @@ async function pagar() {
     const pago = new BoldCheckout({
       orderId: orden, currency: j.currency || 'COP', amount: String(valor), apiKey: llave,
       integritySignature: firma, description: j.description || 'PDF-IA - Version completa (pago unico)',
-      redirectionUrl: j.redirectionUrl || CFG.volver
+      redirectionUrl: CFG.volver
     });
     pago.open();
   } catch (e) {
@@ -807,34 +808,48 @@ async function pagar() {
   }
 }
 async function verificar(ref) {
-  // bold-verificar.php acepta ?ref=<orden> o ?pago=<id de Bold>
+  // bold-verificar.php acepta ?ref=<orden> o ?pago=<id de Bold>; devuelve 404 si no existe
+  let red = false;
   for (const clave of ['ref', 'pago']) {
     try {
-      const r = await fetch(`${CFG.verificador}?${clave}=${encodeURIComponent(ref)}&app=${CFG.app}`, { cache: 'no-store' });
-      if (!r.ok) continue; const j = await r.json(); const o = j.orden || j.order || j.data || j;
-      const plan = o.plan || ''; const est = String(o.estado || o.status || '').toLowerCase();
-      const ok = j.ok !== false && (!plan || String(plan).indexOf('pdf-ia') === 0) && (!est || /aprob|approved|pagad|aplicad|ok/.test(est));
-      if (ok) return o.orden || o.order_id || o.referencia || ref;
-    } catch (e) {}
+      const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 12000);
+      const r = await fetch(`${CFG.verificador}?${clave}=${encodeURIComponent(ref)}&app=${CFG.app}`, { cache: 'no-store', signal: ctl.signal });
+      clearTimeout(t);
+      if (r.status === 404) continue;
+      if (!r.ok) { red = true; continue; }
+      const j = await r.json(); const o = j && typeof j.orden === 'object' && j.orden ? j.orden : null;
+      if (!j || j.ok !== true || !o) continue;
+      const plan = String(o.plan || ''); const est = String(o.estado || o.status || '').toLowerCase();
+      if (est && !/^(aprob|approved|pagad|aplicad)/.test(est)) continue;
+      const refFinal = String(o.referencia || o.orden || o.order_id || ref);
+      if (plan === CFG.plan) return { ref: refFinal, vence: 0 };
+      if (plan === 'pdf-ia:prueba') {
+        const m = /-(\d{9,11})-/.exec(refFinal);
+        const vence = (m ? Number(m[1]) * 1000 : Date.now()) + 24 * 3600 * 1000;
+        if (vence > Date.now()) return { ref: refFinal, vence };
+      }
+    } catch (e) { red = true; }
   }
-  return null;
+  return { motivo: red ? 'red' : 'no-existe' };
 }
 async function recuperar(codigo) {
   codigo = (codigo || '').trim(); if (codigo.length < 6) return toast('Escriba el código completo de la compra.');
   if (!PRODUCCION) return toast('En la demostración no hay compras reales para recuperar.');
-  cargando(true, 'Buscando su compra…'); const ref = await verificar(codigo); cargando(false);
-  if (ref) activar(ref); else toast('No encontramos una compra aprobada con ese código. Revíselo o escríbanos por WhatsApp.', 7000);
+  cargando(true, 'Buscando su compra…'); const v = await verificar(codigo); cargando(false);
+  if (v.ref) activar(v.ref, v.vence);
+  else if (v.motivo === 'red') toast('No hay conexión con el verificador de pagos. Revise su internet e intente de nuevo.', 7000);
+  else toast('No encontramos una compra aprobada con ese código. Revíselo o escríbanos por WhatsApp.', 7000);
 }
 async function revisarRegresoBold() {
   const q = new URLSearchParams(location.search); const orden = q.get('bold-order-id'); const estado = (q.get('bold-tx-status') || '').toLowerCase();
   if (!orden) return;
   try { history.replaceState({ p: 'inicio' }, '', location.pathname); } catch (e) {}
-  if (estado && estado !== 'approved') { toast('El pago no se completó. No se cobró nada; puede intentarlo de nuevo.', 7000); return; }
-  cargando(true, 'Confirmando su pago…');
-  let ref = null; for (let i = 0; i < 6 && !ref; i++) { ref = await verificar(orden); if (!ref) await espera(4000); }
+  if (estado && /reject|fail|declin|cancel|void|error/.test(estado)) { lsPdf.del('pedido'); toast('El pago no se completó. No se cobró nada; puede intentarlo de nuevo.', 7000); return; }
+  cargando(true, estado && estado !== 'approved' ? 'Su pago está en proceso. Lo estamos confirmando…' : 'Confirmando su pago…');
+  let v = {}; for (let i = 0; i < 6; i++) { v = await verificar(orden); if (v.ref) break; await espera(5000); }
   cargando(false);
-  if (ref) { ls.del('pedido'); activar(ref); }
-  else toast('Bold aún no confirma el pago. Espere un minuto y use «Ya compré: recuperar mi compra» con el código ' + orden + '.', 9000);
+  if (v.ref) { lsPdf.del('pedido'); activar(v.ref, v.vence); }
+  else toast('El pago aún no se confirma. La app lo revisará sola la próxima vez que la abra. Su código de compra es ' + orden + '.', 10000);
 }
 
 /* ================= ARRANQUE ================= */
@@ -842,7 +857,10 @@ async function revisarRegresoBold() {
   try { history.replaceState({ p: 'inicio' }, '', location.pathname + location.search); } catch (e) {}
   try { await DB.abrir(); } catch (e) { sinDB = true; }
   await refrescarInicio();
-  if (PRODUCCION) revisarRegresoBold();
+  if (PRODUCCION) {
+    if (new URLSearchParams(location.search).get('bold-order-id')) revisarRegresoBold();
+    else { const p = lsPdf.get('pedido', null); if (p && p.orden && !licencia() && Date.now() - p.fecha < 3 * 864e5) verificar(p.orden).then((v) => { if (v.ref) { lsPdf.del('pedido'); activar(v.ref, v.vence); } }); }
+  }
   // OpenCV se carga en segundo plano para que el primer escaneo sea rápido
   setTimeout(() => cargarCV(), 800);
   if (window.claude && typeof window.claude.use === 'function') {

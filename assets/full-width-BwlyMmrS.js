@@ -1,0 +1,1 @@
+import{m as e}from"./i18n-eZdfHQ3h.js";function t(){e(`fullWidthMode`)!==`false`&&document.querySelectorAll(`#tool-uploader, #signature-editor`).forEach(e=>{e.classList.remove(`max-w-2xl`,`max-w-4xl`,`max-w-5xl`)})}typeof document<`u`&&(document.readyState===`loading`?document.addEventListener(`DOMContentLoaded`,t):t());

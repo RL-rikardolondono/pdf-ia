@@ -1,0 +1,1 @@
+import{t}from"./wasm-provider-DpjC7e04.js";function e(e){let n=t.getUrl(e);if(n)return console.log(`[WASM Config] Using configured URL for ${e}: ${n}`),n;console.warn(`[WASM Config] No URL configured for ${e}. Feature unavailable.`)}function n(e){return t.isConfigured(e)}export{n,e as t};
