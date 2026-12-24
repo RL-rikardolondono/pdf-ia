@@ -727,7 +727,12 @@ $('#btnDescartarBorrador').onclick = async () => {
 $('#irInicio').onclick = async ev => { ev.preventDefault(); if (actual === 'bordes' || actual === 'filtro') { if (!await pregunta('¿Salir sin guardar esta página?', 'Sí, salir')) return; E.edit = null; E.cola = []; } refrescarInicio(); ir('inicio'); };
 
 /* ================= PLAN / PAGO BOLD ================= */
-function dispositivo() { let d = lsPdf.get('dispositivo'); if (!d) { d = 'pdf' + uid().replace(/[^a-z0-9]/gi, '').slice(0, 14); lsPdf.set('dispositivo', d); } return d; }
+function dispositivo() {
+  let d = lsPdf.get('dispositivo');
+  if (!d) { const m = /(?:^|;\s*)pdfia_disp=([a-z0-9]+)/i.exec(document.cookie || ''); d = m ? m[1] : 'pdf' + uid().replace(/[^a-z0-9]/gi, '').slice(0, 14); lsPdf.set('dispositivo', d); }
+  try { document.cookie = `pdfia_disp=${d}; max-age=${5 * 365 * 86400}; path=/; SameSite=Lax; Secure`; } catch (e) {}
+  return d;
+}
 $('#chipEstado').onclick = () => abrirPlan();
 function abrirPlan(motivo) {
   const lic = licencia(); const c = $('#cajaPlan');
@@ -743,7 +748,7 @@ function abrirPlan(motivo) {
     const q = quedan();
     c.innerHTML = `<h2 id="tituloPlan" style="font-size:26px;color:var(--azul)">${motivo === 'limite' ? 'Ya usó sus ' + CFG.gratis + ' documentos gratis' : 'PDF-IA completa'}</h2>
       <p class="ayuda">${motivo === 'limite' ? 'Sus páginas siguen guardadas. Active la versión completa y cree su PDF ahora mismo.' : `Le quedan <b>${q}</b> de ${CFG.gratis} documentos gratis.`}</p>
-      <div style="text-align:center;margin:14px 0 4px"><div class="precio">${fmt(CFG.precio)}</div><div class="ayuda" style="margin:2px 0 0">pago único · sin mensualidades</div></div>
+      <div style="text-align:center;margin:14px 0 4px"><div class="precio">${fmt(CFG.precio)}</div><div class="ayuda" style="margin:2px 0 0">pago único para este equipo · sin mensualidades</div></div>
       <ul class="lista-chk"><li>Documentos y páginas sin límite</li><li>Detección automática, enderezado y blanco y negro</li><li>Sin anuncios y sin subir sus documentos a internet</li><li>Para siempre en este celular</li></ul>
       <div class="pila">
         <button class="btn prim" type="button" id="btnPagar">Comprar por ${fmt(CFG.precio)} con Bold</button>
@@ -822,6 +827,8 @@ async function verificar(ref) {
       const plan = String(o.plan || ''); const est = String(o.estado || o.status || '').toLowerCase();
       if (est && !/^(aprob|approved|pagad|aplicad)/.test(est)) continue;
       const refFinal = String(o.referencia || o.orden || o.order_id || ref);
+      const emp = String(o.empresa || '');
+      if (/^pdf[a-z0-9]+$/i.test(emp) && emp !== dispositivo()) return { motivo: 'otro-equipo' };
       if (plan === CFG.plan) return { ref: refFinal, vence: 0 };
       if (plan === 'pdf-ia:prueba') {
         const m = /-(\d{9,11})-/.exec(refFinal);
@@ -838,6 +845,7 @@ async function recuperar(codigo) {
   cargando(true, 'Buscando su compra…'); const v = await verificar(codigo); cargando(false);
   if (v.ref) activar(v.ref, v.vence);
   else if (v.motivo === 'red') toast('No hay conexión con el verificador de pagos. Revise su internet e intente de nuevo.', 7000);
+  else if (v.motivo === 'otro-equipo') toast('Esta compra ya está activa en el equipo donde se pagó. Cada compra sirve para un solo equipo. Si cambió de equipo, escríbanos por WhatsApp al 304 437 5758.', 11000);
   else toast('No encontramos una compra aprobada con ese código. Revíselo o escríbanos por WhatsApp.', 7000);
 }
 async function revisarRegresoBold() {
