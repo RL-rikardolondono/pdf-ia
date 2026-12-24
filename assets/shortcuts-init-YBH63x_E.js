@@ -1,0 +1,1 @@
+import{a as e}from"./main-Chi9A40J.js";function t(){e.init(),console.log(`Global shortcuts initialized`)}export{t};
